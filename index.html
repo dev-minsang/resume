@@ -372,7 +372,7 @@
       <div class="name">유민상 <span style="font-size:22px; font-weight:400; color:var(--text-secondary); letter-spacing:0;">(Minsang YU)</span></div>
       <div class="role-badge">
         <span class="dot"></span>
-        Data Engineer → AI Agent Developer
+        Data Engineer → AI / LLM Engineer
       </div>
       <div class="meta-row">
         <span class="meta-item">✉️ <a href="mailto:nbghza@gmail.com">nbghza@gmail.com</a></span>
@@ -387,12 +387,14 @@
   <div class="section">
     <div class="section-header"><span class="section-title">소개</span></div>
     <div class="summary-box">
-      <strong>Python 기반 ETL 파이프라인·배치 처리 시스템</strong> 설계 및 운영 경험을 보유한 데이터 엔지니어입니다.
-      빅데이터 플랫폼 구축 프로젝트에서 Apache NiFi·Airflow를 활용한 데이터 수집·변환·적재 자동화,
-      MariaDB 운영 및 쿼리 최적화, REST API 연동, 크롤링 기반 데이터 수집 등
-      <strong>End-to-End 데이터 파이프라인</strong> 전 과정을 담당했습니다.
-      현재 LLM·딥러닝 이론 학습과 AI Agent 개발로 커리어를 전환 중이며,
-      <strong>데이터 수집부터 LLM 서빙까지 설계할 수 있는 AI Engineer</strong>를 목표로 합니다.
+      <strong>Python 기반 ETL 파이프라인·배치 처리 시스템</strong> 설계 및 운영에서 출발해, 현재는
+      <strong>폐쇄망 자체 LLM(vLLM/Gemma) 기반 분석 파이프라인을 설계·구현·검증</strong>하고 있습니다.
+      기존 형태소분석 + ML(Komoran·Word2Vec·LGBM) 텍스트 분석 모델을 LLM 파이프라인으로 전면 재작성하여
+      학습 단계 자체를 제거했고, 적합성 판별·감성분석·주제분류·연관어·이슈 군집화·주간 보고서 자동 생성까지
+      <strong>End-to-End 분석 시스템</strong>을 구축했습니다.
+      프롬프트를 코드가 아닌 <strong>버전 관리되는 데이터</strong>로 다루고, LLM 산출물에 검증 게이트를 걸어
+      <strong>환각을 정량적으로 차단</strong>하는 방식으로 일합니다. 임계값은 감이 아니라 분포를 측정해 근거와 함께 확정합니다.
+      <strong>데이터 수집·적재부터 LLM 서빙·품질 검증까지 스스로 책임질 수 있는 AI Engineer</strong>를 목표로 합니다.
     </div>
   </div>
 
@@ -412,12 +414,19 @@
     <div class="section-header"><span class="section-title">기술 스택</span></div>
     <div class="skill-grid">
       <div class="skill-row">
-        <span class="skill-label">AI / LLM <span style="font-size:11px;">(학습중)</span></span>
+        <span class="skill-label">AI / LLM</span>
         <div class="skill-tags">
+          <span class="tag main">vLLM</span>
+          <span class="tag main">Gemma</span>
+          <span class="tag main">Structured Output</span>
+          <span class="tag main">Prompt Engineering</span>
+          <span class="tag">LLM 품질 검증 / 환각 방지</span>
+          <span class="tag">Embedding / Clustering</span>
+          <span class="tag">sentence-transformers</span>
+          <span class="tag">scikit-learn</span>
           <span class="tag learning">LangChain</span>
           <span class="tag learning">RAG</span>
           <span class="tag learning">OpenAI API</span>
-          <span class="tag learning">Deep Learning</span>
         </div>
       </div>
       <div class="skill-row">
@@ -431,6 +440,9 @@
           <span class="tag">워크플로우 자동화</span>
           <span class="tag">Apache NiFi</span>
           <span class="tag">Pandas</span>
+          <span class="tag">PyArrow / Parquet</span>
+          <span class="tag">MinHash 중복제거</span>
+          <span class="tag">멱등 배치 설계</span>
         </div>
       </div>
       <div class="skill-row">
@@ -439,6 +451,8 @@
           <span class="tag main">MariaDB</span>
           <span class="tag">Oracle</span>
           <span class="tag">PostgreSQL</span>
+          <span class="tag">PyMySQL</span>
+          <span class="tag">쿼리 최적화 / 마트 설계</span>
         </div>
       </div>
       <div class="skill-row">
@@ -459,6 +473,8 @@
           <span class="tag">REST API 연동</span>
           <span class="tag">데이터 수집</span>
           <span class="tag">크롤링 / Crawling</span>
+          <span class="tag">A100 GPU · 폐쇄망 환경</span>
+          <span class="tag">asyncio 동시성 제어</span>
         </div>
       </div>
     </div>
@@ -471,7 +487,7 @@
       <div class="exp-header">
         <span class="exp-company">㈜ 모비젠</span>
         <div class="exp-badges">
-          <span class="exp-tenure">약 2년 11개월</span>
+          <span class="exp-tenure">약 3년 3개월</span>
           <span class="exp-period">2023.05 — 현재</span>
         </div>
       </div>
@@ -482,9 +498,54 @@
         <li>주요 쿼리 실행계획 분석 및 인덱스 재설계로 <span class="highlight">조회 성능 개선 (60s → 500ms)</span></li>
         <li>일 최대 수천만 건 규모의 대용량 데이터 처리 ETL 배치 파이프라인 설계·운영</li>
         <li>분석 모델용 ETL 파이프라인 구축 — <span class="highlight">수억 건 이상의 대용량 데이터</span>를 안정적으로 수집·변환·적재하는 배치 파이프라인 설계 및 운영</li>
+        <li>폐쇄망 환경에서의 <span class="highlight">LLM 기반 분석 모델 설계·구현·검증</span> 전 과정 수행 — 기존 형태소분석/ML 파이프라인 대체</li>
       </ul>
 
       <div class="exp-projects">
+
+        <div class="exp-proj-card">
+          <div class="exp-proj-top">
+            <span class="exp-proj-name">'26 국토안전 빅데이터 분석과제 — 이슈키워드 분석 모델 LLM 고도화</span>
+            <span class="exp-proj-period">2026.07 — 현재</span>
+          </div>
+          <div class="exp-proj-role">발주처: 국토안전관리원 · 담당: 분석 파이프라인 설계·구현·검증 (전담)</div>
+          <ul class="exp-proj-items">
+            <li>기존 형태소분석 + ML(Komoran·Word2Vec·FastText·LGBM) 텍스트 분석 파이프라인을 <span class="highlight">폐쇄망 자체 LLM(vLLM/Gemma 31B, A100 80GB×4) 기반으로 전면 재작성</span> — 모델 학습 단계 자체를 제거</li>
+            <li>기존 배치 프레임워크 의존성을 제거하고 <span class="highlight">CLI 단위로 독립 실행·재처리(idempotent) 가능한 Python 패키지</span>로 재설계 (extract → screen → analyze → associate → cluster → report 6단계)</li>
+            <li>vLLM guided decoding(json_schema)으로 structured output 강제 · temperature=0 결정성 확보 · prefix caching 최적화 · asyncio + semaphore 동시성 제어</li>
+            <li>라운드 기반 재시도 + 부분 체크포인트 설계로 <span class="highlight">입력/출력 행 수 불변 보장</span> — 실패 문서도 사유와 함께 보존하여 유실 0건</li>
+            <li>원천 90,386건 → 추출 67,955건 → <span class="highlight">적합 판정 13,349건(19.6%)</span> 전량 LLM 판별 처리</li>
+            <li>동음이의어 오분류 제거 — "붕괴" 키워드 내 게임 관련 996건 <span class="highlight">제외율 100%</span> · 금융 관련 619건 99.4%</li>
+            <li>최저 적합률 키워드(1.6%)의 제외 문서 <span class="highlight">1,951건 전수 점검 — 오탈락 0건</span> 확인, 낮은 적합률이 오류가 아닌 정상 동작임을 근거와 함께 입증</li>
+            <li>중복 판정 기준 오류 발견·정정 — 과대 집계되던 중복률 6.4%가 올바른 파티션 기준에서 <span class="highlight">0.02%</span>임을 규명 (정상 교차수집 4,338건 오판 해소)</li>
+            <li>한국어 임베딩 도입 및 주차·키워드 단위 <span class="highlight">이슈 클러스터링 신규 구축</span> — query prefix 적용으로 검색 점수 0.473 → 0.631, W30 기준 이슈 225개 / 커버리지 56.1%</li>
+            <li>주차 간 이슈 ID 승계 로직 구현 — 임계값을 감이 아닌 <span class="highlight">귀무분포 실측(비매칭 6,454쌍)</span>으로 재보정하여 오매칭 제거, 6개 키워드에서 사건 계보 추적 성공</li>
+            <li>연관어 마트 ISSUE_ID 역채움 채움률 60.2% — 조인 키 설계 오류로 발생하던 <span class="highlight">행 팽창(27,685 → 33,105) 사전 차단</span></li>
+            <li>8절 구성 주간 보고서 자동 생성기 구현 — 전 데이터소스를 마트 기반 SQL로 전환, HTML 산출 + 재현·검증용 FACTS_JSON 동시 적재</li>
+            <li><span class="highlight">"수치는 SQL, 서사는 LLM"</span> 원칙으로 환각 리스크 격리 — 검증 게이트 5종(FORM/NUM·DIR/NAME/CITE) 설계, 배치 실측 4회 반복 개선으로 <span class="highlight">문장 채택률 14.3% → 85.7%</span>, 실제 환각은 3회 배치 연속 100% 재검출</li>
+            <li>과적합된 검증 방식을 실측 근거(오탐 24 / 정탐 0)로 스스로 폐기하고 대안 전환 · 검증 미통과 시 생략 사실을 명시하는 <span class="highlight">실패를 숨기지 않는 설계</span></li>
+            <li>3주 연속 × 3개 키워드 검증 완료 — 저빈도 키워드(문서 9건 / 이슈 0개)에서도 예외 없이 정상 처리 · 적록색약 대응 색상 체계 적용</li>
+          </ul>
+          <div class="exp-proj-result">
+            <span class="result-chip">LLM 판별 13,349건 · 적합률 19.6%</span>
+            <span class="result-chip">환각 검증 채택률 14.3% → 85.7%</span>
+            <span class="result-chip">중복률 오판 6.4% → 0.02% 규명</span>
+            <span class="result-chip">처리량 10.4 → 11.9 docs/s</span>
+          </div>
+          <div class="skill-tags" style="margin-top:8px;">
+            <span class="tag main">Python</span>
+            <span class="tag main">vLLM</span>
+            <span class="tag main">Gemma</span>
+            <span class="tag">Structured Output</span>
+            <span class="tag">Prompt Engineering</span>
+            <span class="tag">sentence-transformers</span>
+            <span class="tag">scikit-learn</span>
+            <span class="tag">asyncio</span>
+            <span class="tag">Pandas / PyArrow</span>
+            <span class="tag main">MariaDB</span>
+            <span class="tag">Linux</span>
+          </div>
+        </div>
 
         <div class="exp-proj-card">
           <div class="exp-proj-top">
@@ -498,6 +559,7 @@
             <li>REST API를 활용한 외부 데이터 수집 파이프라인 구축</li>
             <li>기존 테이블 구조 개선 및 쿼리 최적화로 <span class="highlight">조회 성능 개선</span></li>
             <li>Apache NiFi 기반 데이터 플로우 설계 및 운영</li>
+            <li>데이터 탐색(검색) 서비스 POC 개발 — 검색·자동완성·필터·로그 API 설계, 초성/오타 폴백 검색 및 연관 검색어 실시간 산출, <span class="highlight">OpenAPI 스냅샷 기반 계약 테스트</span> 도입 (자동완성 응답 1~3ms)</li>
           </ul>
           <div class="skill-tags" style="margin-top:8px;">
             <span class="tag main">Python</span>
@@ -550,6 +612,13 @@
         </tr>
       </thead>
       <tbody>
+        <tr>
+          <td>
+            <div class="cert-name">빅데이터분석기사</div>
+          </td>
+          <td>한국데이터산업진흥원</td>
+          <td>2026.07</td>
+        </tr>
         <tr>
           <td>
             <div class="cert-name">리눅스마스터</div>
