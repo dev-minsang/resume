@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>사진 색칠공부 프로토타입</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    background:#FFF8E7; color:#4A3B2A;
+    display:flex; flex-direction:column; align-items:center;
+    user-select:none; -webkit-user-select:none;
+  }
+  .screen { display:none; width:100%; max-width:900px; padding:16px; flex-direction:column; align-items:center; gap:16px; }
+  .screen.active { display:flex; }
+  h1 { font-size:1.6rem; margin-top:12px; }
+  .subtitle { color:#8a7a63; font-size:.95rem; text-align:center; }
+
+  .big-btn {
+    font-size:1.3rem; font-weight:700; color:#fff;
+    background:#FF8A5C; border:none; border-radius:24px;
+    padding:22px 36px; cursor:pointer; min-width:260px;
+    box-shadow:0 6px 0 #d96a3f; transition:transform .05s;
+  }
+  .big-btn:active { transform:translateY(4px); box-shadow:0 2px 0 #d96a3f; }
+  .big-btn.green { background:#5CBF7B; box-shadow:0 6px 0 #3f9c5c; }
+  .big-btn.green:active { box-shadow:0 2px 0 #3f9c5c; }
+  .big-btn:disabled { opacity:.5; cursor:default; }
+
+  .diff-row { display:flex; gap:12px; }
+  .diff-btn {
+    font-size:1.05rem; font-weight:700; color:#4A3B2A;
+    background:#fff; border:3px solid #E5D8BF; border-radius:18px;
+    padding:12px 20px; cursor:pointer;
+  }
+  .diff-btn.selected { border-color:#FF8A5C; background:#FFEDE3; }
+
+  canvas.preview {
+    max-width:100%; max-height:55vh;
+    border:3px solid #E5D8BF; border-radius:16px; background:#fff;
+  }
+  #status { min-height:1.4em; color:#8a7a63; }
+
+  /* ---- 색칠 화면 ---- */
+  #screen-color { padding:8px; gap:10px; }
+  #canvas-wrap { position:relative; max-width:100%; touch-action:none; line-height:0; }
+  #canvas-wrap canvas {
+    max-width:100%; max-height:62vh;
+    border:3px solid #E5D8BF; border-radius:12px; background:#fff;
+  }
+  #lineCanvas { position:absolute; left:0; top:0; pointer-events:none; background:transparent !important; }
+
+  .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; }
+  .tool-btn {
+    font-size:1.5rem; background:#fff; border:3px solid #E5D8BF;
+    border-radius:14px; padding:8px 14px; cursor:pointer;
+  }
+  .tool-btn.selected { border-color:#FF8A5C; background:#FFEDE3; }
+
+  #palette { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; max-width:640px; }
+  .chip {
+    width:44px; height:44px; border-radius:50%;
+    border:3px solid rgba(0,0,0,.15); cursor:pointer;
+  }
+  .chip.selected { outline:4px solid #FF8A5C; outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<!-- 홈 -->
+<div class="screen active" id="screen-home">
+  <h1>🎨 사진 색칠공부</h1>
+  <p class="subtitle">사진을 고르면 색칠 도안으로 변신해요!<br>(Phase 0 프로토타입 — 온디바이스 변환 품질 검증용)</p>
+  <button class="big-btn" id="btn-upload">📷 사진 고르기</button>
+  <button class="big-btn green" id="btn-sample">🐣 샘플 사진으로 해보기</button>
+  <input type="file" id="file-input" accept="image/*" hidden>
+  <p id="home-error" class="subtitle" style="color:#c0392b"></p>
+</div>
+
+<!-- 변환 미리보기 -->
+<div class="screen" id="screen-preview">
+  <h1>어떤 그림으로 만들까?</h1>
+  <div class="diff-row">
+    <button class="diff-btn" data-diff="easy">⭐ 쉬움</button>
+    <button class="diff-btn selected" data-diff="medium">⭐⭐ 보통</button>
+    <button class="diff-btn" data-diff="hard">⭐⭐⭐ 어려움</button>
+  </div>
+  <canvas class="preview" id="previewCanvas"></canvas>
+  <p id="status"></p>
+  <div style="display:flex; gap:12px;">
+    <button class="tool-btn" id="btn-back-home">🏠</button>
+    <button class="big-btn green" id="btn-start">🖍️ 색칠 시작!</button>
+  </div>
+</div>
+
+<!-- 색칠 화면 -->
+<div class="screen" id="screen-color">
+  <div id="canvas-wrap">
+    <canvas id="colorCanvas"></canvas>
+    <canvas id="lineCanvas"></canvas>
+  </div>
+  <div class="toolbar">
+    <button class="tool-btn selected" id="tool-fill" title="탭해서 채우기">🪣</button>
+    <button class="tool-btn" id="tool-brush" title="크레용 브러시">🖍️</button>
+    <button class="tool-btn" id="tool-undo" title="되돌리기">↩️</button>
+    <button class="tool-btn" id="tool-save" title="저장">💾</button>
+    <button class="tool-btn" id="tool-exit" title="처음으로">🏠</button>
+  </div>
+  <div id="palette"></div>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================
+ * 변환 파이프라인 — "세그멘테이션 우선" 방식
+ *
+ * 경계 검출만으로는 선이 닫히지 않아 Flood Fill이 전체로 새어
+ * 나가므로(검증 결과 영역 1개), 영역을 먼저 나누고 그 경계를
+ * 선으로 그린다. 경계는 구조적으로 항상 닫혀 있다.
+ *
+ *  리사이즈 → 블러 → 색상 k-means 군집화 → 최빈값 필터(잡티 제거)
+ *  → 연결 요소 라벨링 → 작은 영역을 이웃에 병합
+ *  → 영역 경계 = 기본 선
+ *  → (+) 적응형 임계값 경계 검출 = 눈·입 같은 디테일 선
+ *  → 팽창으로 선 굵히기
+ * ============================================================ */
+
+const PROC_MAX = 1000;          // 처리 해상도(긴 변)
+
+const DIFFICULTY = {
+  easy:   { blur: 5, K: 6,  minFrac: 1/50,  win: 31, C: 13, minLine: 150, dilate: 3 },
+  medium: { blur: 3, K: 10, minFrac: 1/180, win: 19, C: 10, minLine: 70,  dilate: 2 },
+  hard:   { blur: 2, K: 14, minFrac: 1/450, win: 11, C: 8,  minLine: 30,  dilate: 1 },
+};
+
+let W = 0, H = 0;
+let grayBase = null;     // Float32Array — 디테일 선 검출용
+let rgbBase = null;      // [R,G,B] Float32Array — 군집화용
+let lineMask = null;     // Uint8Array, 1 = 선
+let labelMap = null;     // Int32Array, 모든 픽셀이 영역 id를 가짐
+let regionCount = 0;
+let currentDiff = 'medium';
+
+function imageToBase(img) {
+  const scale = Math.min(1, PROC_MAX / Math.max(img.width, img.height));
+  W = Math.round(img.width * scale);
+  H = Math.round(img.height * scale);
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, W, H);
+  const d = ctx.getImageData(0, 0, W, H).data;
+  const n = W * H;
+  grayBase = new Float32Array(n);
+  rgbBase = [new Float32Array(n), new Float32Array(n), new Float32Array(n)];
+  for (let i = 0, p = 0; i < n; i++, p += 4) {
+    rgbBase[0][i] = d[p]; rgbBase[1][i] = d[p + 1]; rgbBase[2][i] = d[p + 2];
+    grayBase[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+  }
+}
+
+/* 슬라이딩 윈도 박스블러(가로+세로). 3회 반복하면 가우시안 근사 */
+function boxBlurPass(src, dst, w, h, r) {
+  const norm = 1 / (2 * r + 1);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let acc = 0;
+    for (let x = -r; x <= r; x++) acc += src[row + Math.min(w - 1, Math.max(0, x))];
+    for (let x = 0; x < w; x++) {
+      dst[row + x] = acc * norm;
+      acc += src[row + Math.min(w - 1, x + r + 1)] - src[row + Math.max(0, x - r)];
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let acc = 0;
+    const col = new Float32Array(h);
+    for (let y = 0; y < h; y++) col[y] = dst[y * w + x];
+    for (let y = -r; y <= r; y++) acc += col[Math.min(h - 1, Math.max(0, y))];
+    for (let y = 0; y < h; y++) {
+      dst[y * w + x] = acc * norm;
+      acc += col[Math.min(h - 1, y + r + 1)] - col[Math.max(0, y - r)];
+    }
+  }
+}
+function gaussianApprox(src, w, h, r) {
+  if (r <= 0) return src.slice();
+  let a = src.slice(), b = new Float32Array(src.length);
+  for (let i = 0; i < 3; i++) { boxBlurPass(a, b, w, h, r); [a, b] = [b, a]; }
+  return a;
+}
+
+/* ---- 색상 k-means 군집화 ---- */
+function kmeansClusters(ch, n, K) {
+  const step = Math.max(1, Math.floor(n / 8000));
+  const samples = [];
+  for (let i = 0; i < n; i += step) samples.push(i);
+  samples.sort((a, b) => grayBase[a] - grayBase[b]);   // 밝기 순 초기화로 중심 분산
+
+  const cent = [];
+  for (let k = 0; k < K; k++) {
+    const s = samples[Math.floor((k + .5) * samples.length / K)];
+    cent.push([ch[0][s], ch[1][s], ch[2][s]]);
+  }
+  for (let it = 0; it < 8; it++) {
+    const sum = Array.from({ length: K }, () => [0, 0, 0, 0]);
+    for (const i of samples) {
+      let best = 0, bd = Infinity;
+      for (let k = 0; k < K; k++) {
+        const d0 = ch[0][i] - cent[k][0], d1 = ch[1][i] - cent[k][1], d2 = ch[2][i] - cent[k][2];
+        const d = d0 * d0 + d1 * d1 + d2 * d2;
+        if (d < bd) { bd = d; best = k; }
+      }
+      const s = sum[best];
+      s[0] += ch[0][i]; s[1] += ch[1][i]; s[2] += ch[2][i]; s[3]++;
+    }
+    for (let k = 0; k < K; k++) {
+      if (sum[k][3]) cent[k] = [sum[k][0] / sum[k][3], sum[k][1] / sum[k][3], sum[k][2] / sum[k][3]];
+    }
+  }
+  return cent;
+}
+
+function assignClusters(ch, n, cent) {
+  const K = cent.length;
+  const map = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    let best = 0, bd = Infinity;
+    for (let k = 0; k < K; k++) {
+      const d0 = ch[0][i] - cent[k][0], d1 = ch[1][i] - cent[k][1], d2 = ch[2][i] - cent[k][2];
+      const d = d0 * d0 + d1 * d1 + d2 * d2;
+      if (d < bd) { bd = d; best = k; }
+    }
+    map[i] = best;
+  }
+  return map;
+}
+
+/* 3x3 최빈값 필터 — 군집 경계의 잡티/톱니 제거 */
+function modeFilter(map, w, h, K, passes) {
+  let cur = map;
+  const counts = new Int32Array(K);
+  for (let p = 0; p < passes; p++) {
+    const next = new Int32Array(cur.length);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        counts.fill(0);
+        let best = cur[y * w + x], bc = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const ny = Math.min(h - 1, Math.max(0, y + dy));
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = Math.min(w - 1, Math.max(0, x + dx));
+            const v = cur[ny * w + nx];
+            if (++counts[v] > bc) { bc = counts[v]; best = v; }
+          }
+        }
+        next[y * w + x] = best;
+      }
+    }
+    cur = next;
+  }
+  return cur;
+}
+
+/* 같은 값끼리의 연결 요소 라벨링 (4방향), 크기 배열 반환 */
+function labelComponents(values, w, h, labelsOut) {
+  labelsOut.fill(-1);
+  const sizes = [];
+  const stack = new Int32Array(w * h);
+  let nextLabel = 0;
+  for (let i = 0; i < values.length; i++) {
+    if (labelsOut[i] !== -1) continue;
+    const v = values[i];
+    let top = 0, size = 0;
+    stack[top++] = i; labelsOut[i] = nextLabel;
+    while (top > 0) {
+      const p = stack[--top]; size++;
+      const x = p % w, y = (p / w) | 0;
+      if (x > 0     && values[p - 1] === v && labelsOut[p - 1] === -1) { labelsOut[p - 1] = nextLabel; stack[top++] = p - 1; }
+      if (x < w - 1 && values[p + 1] === v && labelsOut[p + 1] === -1) { labelsOut[p + 1] = nextLabel; stack[top++] = p + 1; }
+      if (y > 0     && values[p - w] === v && labelsOut[p - w] === -1) { labelsOut[p - w] = nextLabel; stack[top++] = p - w; }
+      if (y < h - 1 && values[p + w] === v && labelsOut[p + w] === -1) { labelsOut[p + w] = nextLabel; stack[top++] = p + w; }
+    }
+    sizes.push(size); nextLabel++;
+  }
+  return sizes;
+}
+
+/* 작은 영역을 가장 많이 맞닿은 이웃 영역에 병합 (union-find) */
+function mergeSmallRegions(labels, sizes, w, h, minSize) {
+  const parent = sizes.map((_, i) => i);
+  const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  const size = sizes.slice();
+
+  const pixelsOf = sizes.map(() => []);
+  for (let i = 0; i < labels.length; i++) pixelsOf[labels[i]].push(i);
+
+  const order = sizes.map((_, i) => i).sort((a, b) => sizes[a] - sizes[b]);
+  const neighborCount = new Map();
+  for (const r of order) {
+    const root = find(r);
+    if (size[root] >= minSize) continue;
+    neighborCount.clear();
+    for (const p of pixelsOf[r]) {
+      const x = p % w, y = (p / w) | 0;
+      for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1]) {
+        if (q < 0) continue;
+        const nr = find(labels[q]);
+        if (nr !== root) neighborCount.set(nr, (neighborCount.get(nr) || 0) + 1);
+      }
+    }
+    let best = -1, bc = -1;
+    for (const [nr, cnt] of neighborCount) if (cnt > bc) { bc = cnt; best = nr; }
+    if (best >= 0) { parent[root] = best; size[best] += size[root]; }
+  }
+
+  // 최종 라벨을 0..N-1로 압축
+  const remap = new Map();
+  let next = 0;
+  const finalLabels = new Int32Array(labels.length);
+  for (let i = 0; i < labels.length; i++) {
+    const r = find(labels[i]);
+    let m = remap.get(r);
+    if (m === undefined) { m = next++; remap.set(r, m); }
+    finalLabels[i] = m;
+  }
+  return { finalLabels, count: next };
+}
+
+/* 적응형 임계값: 국소 평균보다 C 이상 어두우면 선 (디테일 선용) */
+function adaptiveEdges(g, w, h, win, C) {
+  const iw = w + 1;
+  const integ = new Float64Array(iw * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < w; x++) {
+      rowSum += g[y * w + x];
+      integ[(y + 1) * iw + (x + 1)] = integ[y * iw + (x + 1)] + rowSum;
+    }
+  }
+  const r = win >> 1;
+  const mask = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r);
+      const area = (y1 - y0 + 1) * (x1 - x0 + 1);
+      const sum = integ[(y1 + 1) * iw + (x1 + 1)] - integ[y0 * iw + (x1 + 1)]
+                - integ[(y1 + 1) * iw + x0] + integ[y0 * iw + x0];
+      if (g[y * w + x] < sum / area - C) mask[y * w + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function dilate(mask, w, h, iterations) {
+  let cur = mask;
+  for (let it = 0; it < iterations; it++) {
+    const next = new Uint8Array(cur);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (cur[y * w + x]) continue;
+        if ((x > 0 && cur[y * w + x - 1]) || (x < w - 1 && cur[y * w + x + 1]) ||
+            (y > 0 && cur[(y - 1) * w + x]) || (y < h - 1 && cur[(y + 1) * w + x])) {
+          next[y * w + x] = 1;
+        }
+      }
+    }
+    cur = next;
+  }
+  return cur;
+}
+
+function convert(diff) {
+  const p = DIFFICULTY[diff];
+  const n = W * H;
+
+  // 1) 채널별 블러 → k-means 군집화 → 잡티 제거
+  const blurred = rgbBase.map(c => gaussianApprox(c, W, H, p.blur));
+  const cent = kmeansClusters(blurred, n, p.K);
+  let clusterMap = assignClusters(blurred, n, cent);
+  clusterMap = modeFilter(clusterMap, W, H, p.K, 2);
+
+  // 2) 연결 요소 → 작은 영역 병합 → 최종 영역 맵
+  const rawLabels = new Int32Array(n);
+  const sizes = labelComponents(clusterMap, W, H, rawLabels);
+  const minSize = Math.max(80, Math.round(n * p.minFrac));
+  const { finalLabels, count } = mergeSmallRegions(rawLabels, sizes, W, H, minSize);
+  labelMap = finalLabels;
+  regionCount = count;
+
+  // 3) 영역 경계 = 기본 선 (구조적으로 항상 닫혀 있음)
+  let mask = new Uint8Array(n);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if ((x < W - 1 && labelMap[i] !== labelMap[i + 1]) ||
+          (y < H - 1 && labelMap[i] !== labelMap[i + W])) mask[i] = 1;
+    }
+  }
+
+  // 4) 디테일 선(눈·입 등) 추가 — 작은 조각은 제거
+  const grayBlur = gaussianApprox(grayBase, W, H, p.blur);
+  const detail = adaptiveEdges(grayBlur, W, H, p.win, p.C);
+  const tmp = new Int32Array(n);
+  const dSizes = labelComponents(detail, W, H, tmp);
+  for (let i = 0; i < n; i++) {
+    if (detail[i] && dSizes[tmp[i]] >= p.minLine) mask[i] = 1;
+  }
+
+  // 5) 선 굵히기
+  lineMask = dilate(mask, W, H, p.dilate);
+  return { regions: regionCount };
+}
+
+function drawLineArt(canvas, opaqueBg) {
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(W, H);
+  const d = img.data;
+  for (let i = 0, p = 0; i < lineMask.length; i++, p += 4) {
+    if (lineMask[i]) { d[p] = d[p+1] = d[p+2] = 40; d[p+3] = 255; }
+    else if (opaqueBg) { d[p] = d[p+1] = d[p+2] = 255; d[p+3] = 255; }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+/* ============================================================
+ * 화면 전환 & 홈
+ * ============================================================ */
+const $ = id => document.getElementById(id);
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+$('btn-upload').onclick = () => $('file-input').click();
+$('file-input').onchange = e => {
+  const f = e.target.files[0];
+  if (f) loadFromURL(URL.createObjectURL(f));
+};
+$('btn-sample').onclick = () => loadFromURL('0001.jpg');
+$('btn-back-home').onclick = () => show('screen-home');
+
+function loadFromURL(url) {
+  $('home-error').textContent = '';
+  const img = new Image();
+  img.onload = () => {
+    imageToBase(img);
+    show('screen-preview');
+    runPreview();
+  };
+  img.onerror = () => {
+    $('home-error').textContent = '사진을 불러오지 못했어요. (샘플은 http로 서빙해야 합니다: python3 -m http.server)';
+  };
+  img.src = url;
+}
+
+/* ============================================================
+ * 미리보기 (난이도 실시간 변경)
+ * ============================================================ */
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    currentDiff = btn.dataset.diff;
+    runPreview();
+  };
+});
+
+function runPreview() {
+  $('status').textContent = '변신 중... ✨';
+  $('btn-start').disabled = true;
+  setTimeout(() => {                       // UI가 먼저 그려지도록 양보
+    const t0 = performance.now();
+    const { regions } = convert(currentDiff);
+    drawLineArt($('previewCanvas'), true);
+    $('status').textContent =
+      `색칠 영역 ${regions}개 · 변환 ${(performance.now() - t0).toFixed(0)}ms`;
+    $('btn-start').disabled = false;
+  }, 30);
+}
+
+$('btn-start').onclick = () => { show('screen-color'); initColoring(); };
+
+/* ============================================================
+ * 색칠 엔진: 선화 레이어(위) + 색칠 레이어(아래)
+ * ============================================================ */
+const PALETTE = ['#E53935','#FB8C00','#FDD835','#7CB342','#00897B','#039BE5',
+                 '#3949AB','#8E24AA','#F06292','#8D6E63','#90A4AE','#212121',
+                 '#FFCDD2','#FFFFFF'];
+let curColor = PALETTE[0];
+let curTool = 'fill';
+let colorCtx = null;
+const undoStack = [];
+
+function initColoring() {
+  drawLineArt($('lineCanvas'), false);
+  const cc = $('colorCanvas');
+  cc.width = W; cc.height = H;
+  colorCtx = cc.getContext('2d', { willReadFrequently: true });
+  colorCtx.fillStyle = '#fff';
+  colorCtx.fillRect(0, 0, W, H);
+  undoStack.length = 0;
+
+  const pal = $('palette');
+  pal.innerHTML = '';
+  PALETTE.forEach((col, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (i === 0 ? ' selected' : '');
+    chip.style.background = col;
+    chip.onclick = () => {
+      curColor = col;
+      pal.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+    };
+    pal.appendChild(chip);
+  });
+  curColor = PALETTE[0];
+}
+
+function pushUndo() {
+  undoStack.push(colorCtx.getImageData(0, 0, W, H));
+  if (undoStack.length > 12) undoStack.shift();
+}
+
+function canvasPos(e) {
+  const r = $('colorCanvas').getBoundingClientRect();
+  return {
+    x: Math.floor((e.clientX - r.left) / r.width * W),
+    y: Math.floor((e.clientY - r.top) / r.height * H),
+  };
+}
+
+function fillRegion(x, y) {
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  const label = labelMap[y * W + x];        // 모든 픽셀이 영역을 가지므로 선 위를 탭해도 동작
+  pushUndo();
+  const img = colorCtx.getImageData(0, 0, W, H);
+  const d = img.data;
+  const rgb = hexToRgb(curColor);
+  for (let i = 0, p = 0; i < labelMap.length; i++, p += 4) {
+    if (labelMap[i] === label) { d[p] = rgb[0]; d[p+1] = rgb[1]; d[p+2] = rgb[2]; d[p+3] = 255; }
+  }
+  colorCtx.putImageData(img, 0, 0);
+}
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/* 포인터 입력: fill은 탭, brush는 드래그 */
+let drawing = false;
+const wrap = $('canvas-wrap');
+wrap.addEventListener('pointerdown', e => {
+  const { x, y } = canvasPos(e);
+  if (curTool === 'fill') { fillRegion(x, y); return; }
+  drawing = true;
+  pushUndo();
+  colorCtx.strokeStyle = curColor;
+  colorCtx.lineWidth = Math.max(10, W / 45);   // 굵은 크레용
+  colorCtx.lineCap = colorCtx.lineJoin = 'round';
+  colorCtx.beginPath();
+  colorCtx.moveTo(x, y);
+  colorCtx.lineTo(x + .1, y + .1);
+  colorCtx.stroke();
+});
+wrap.addEventListener('pointermove', e => {
+  if (!drawing) return;
+  const { x, y } = canvasPos(e);
+  colorCtx.lineTo(x, y);
+  colorCtx.stroke();
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
+  wrap.addEventListener(ev, () => { drawing = false; }));
+
+$('tool-fill').onclick = () => setTool('fill');
+$('tool-brush').onclick = () => setTool('brush');
+function setTool(t) {
+  curTool = t;
+  $('tool-fill').classList.toggle('selected', t === 'fill');
+  $('tool-brush').classList.toggle('selected', t === 'brush');
+}
+
+$('tool-undo').onclick = () => {
+  const prev = undoStack.pop();
+  if (prev) colorCtx.putImageData(prev, 0, 0);
+};
+
+$('tool-save').onclick = () => {
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const ctx = out.getContext('2d');
+  ctx.drawImage($('colorCanvas'), 0, 0);
+  ctx.drawImage($('lineCanvas'), 0, 0);
+  const a = document.createElement('a');
+  a.download = 'coloring.png';
+  a.href = out.toDataURL('image/png');
+  a.click();
+};
+
+$('tool-exit').onclick = () => show('screen-home');
+</script>
+</body>
+</html>
