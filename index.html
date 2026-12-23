@@ -57,6 +57,7 @@
     .job + .job { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 32px; }
     .job h3 { font-size: 20px; line-height: 1.45; letter-spacing: -.01em; color: var(--navy); }
     .job .meta { font-size: 15px; color: var(--muted); margin: 2px 0 18px; }
+    .job .meta a { color: var(--navy); }
     .tasks > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0 20px; }
     .tasks dt { color: var(--muted); }
     .tasks > div + div { margin-top: 12px; }
@@ -159,7 +160,7 @@
 
     <article class="job">
       <h3>LLM 기반 이슈키워드 분석 고도화</h3>
-      <p class="meta">2026.08 착수, 국토안전관리원, 서버 PL, 개발 완료</p>
+      <p class="meta">2026.08 ~ 2026.12, 국토안전관리원, 서버 PL, 개발 완료<br><a href="https://bigtorire.kalis.or.kr:30083/studio/exported/fa101987abbd4acab55be77265283c9313743f1a0ca14c93bfe90c7a16b69e14?extra_param=%7B%22menu%22%3A%220%22%2C%22analysis_tab%22%3A%220%22%7D" target="_blank" rel="noopener noreferrer">분석 결과 화면 보기</a></p>
       <dl class="tasks">
         <div><dt><b>분석 설계</b></dt><dd>어떤 문서를 업무와 관련 있다고 볼지 고객과 기준을 정하고, 그 기준을 프롬프트에 반영했습니다. 안전 키워드 26개로 모은 뉴스·SNS에서 관련 문서를 골라 감성, 주제, 연관어를 분석합니다.</dd></div>
         <div><dt><b>모델 서빙</b></dt><dd>외부망을 쓸 수 없는 <strong>폐쇄망에 vLLM 서빙 환경을 구축</strong>했습니다. 프롬프트 생성과 모델 호출은 LangChain 공통 코드로 묶었습니다.</dd></div>
