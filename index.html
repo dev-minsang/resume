@@ -58,6 +58,7 @@
     .job h3 { font-size: 20px; line-height: 1.45; letter-spacing: -.01em; color: var(--navy); }
     .job .meta { font-size: 15px; color: var(--muted); margin: 2px 0 18px; }
     .tasks > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0 20px; }
+    .tasks dt { color: var(--muted); }
     .tasks > div + div { margin-top: 12px; }
 
     /* 모바일: 소개, 경력을 먼저 보여주고 기술·학력·자격은 뒤로 */
@@ -149,7 +150,7 @@
   </aside>
 
   <main class="body">
-    <p class="intro">데이터 처리부터 LLM 분석 기능과 모델 서빙까지 구현합니다. 국토안전관리원 빅데이터 플랫폼의 ETL과 DB를 설계·운영했고, 현재는 서버 PL로 고객의 판정 기준을 LLM 문서 분석 절차로 구체화하고 있습니다.</p>
+    <p class="intro"><strong>데이터 처리부터 LLM 분석 기능과 모델 서빙까지 구현</strong>합니다. 국토안전관리원 빅데이터 플랫폼의 ETL과 DB를 설계·운영했고, 현재는 서버 PL로 고객의 판정 기준을 LLM 문서 분석 절차로 구체화하고 있습니다.</p>
 
     <div class="company">
       <h2>모비젠</h2>
@@ -160,11 +161,11 @@
       <h3>LLM 기반 이슈키워드 분석 고도화</h3>
       <p class="meta">2026.08 ~ 현재, 국토안전관리원, 서버 PL, 개발 진행 중</p>
       <dl class="tasks">
-        <div><dt><b>분석 설계</b></dt><dd>고객과 문서 판정 기준을 조율했습니다. 26개 안전 키워드로 수집한 뉴스·SNS의 적합성, 감성, 주제, 연관어를 분석하는 흐름을 구현했습니다.</dd></div>
-        <div><dt><b>모델 서빙</b></dt><dd>폐쇄망에 vLLM 서빙 환경을 구축하고, LangChain으로 프롬프트 생성과 모델 호출을 공통화했습니다.</dd></div>
-        <div><dt><b>출력 검증</b></dt><dd>연관어와 인용구가 원문에 있는지 검사하고, 보고서 문장의 형식과 수치, 사건 참조를 규칙으로 확인합니다.</dd></div>
-        <div><dt><b>재처리</b></dt><dd>원문, 판정, 분석 결과를 나눠 저장하고 처리 이력을 기준으로 미처리 데이터만 다시 실행합니다.</dd></div>
-        <div><dt><b>보고서</b></dt><dd>집계 수치, 임베딩 기반 사건 군집, LLM 요약을 결합해 주간 HTML 보고서를 생성합니다.</dd></div>
+        <div><dt><b>분석 설계</b></dt><dd>고객과 문서 판정 기준을 조율했습니다. <strong>26개 안전 키워드로 수집한 뉴스·SNS의 적합성, 감성, 주제, 연관어를 분석</strong>하는 흐름을 구현했습니다.</dd></div>
+        <div><dt><b>모델 서빙</b></dt><dd><strong>폐쇄망에 vLLM 서빙 환경을 구축</strong>하고, LangChain으로 프롬프트 생성과 모델 호출을 공통화했습니다.</dd></div>
+        <div><dt><b>출력 검증</b></dt><dd><strong>연관어와 인용구가 원문에 있는지 검사</strong>하고, 보고서 문장의 형식과 수치, 사건 참조를 규칙으로 확인합니다.</dd></div>
+        <div><dt><b>재처리</b></dt><dd>원문, 판정, 분석 결과를 나눠 저장하고 처리 이력을 기준으로 <strong>미처리 데이터만 다시 실행</strong>합니다.</dd></div>
+        <div><dt><b>보고서</b></dt><dd>집계 수치, 임베딩 기반 사건 군집, LLM 요약을 결합해 <strong>주간 HTML 보고서를 생성</strong>합니다.</dd></div>
       </dl>
     </article>
 
@@ -172,9 +173,9 @@
       <h3>빅데이터 플랫폼 운영과 조회 성능 개선</h3>
       <p class="meta">2025.01 ~ 현재, 국토안전관리원, 플랫폼 운영 및 DB 튜닝</p>
       <dl class="tasks">
-        <div><dt><b>조회 성능</b></dt><dd><b>DB 조회 시간을 60초 초과에서 100ms 이하로 단축했습니다.</b> 억 단위 데이터에 인덱스·SQL 튜닝을 적용하고, 배치가 끝나면 통계 테이블을 갱신하는 구조로 바꿨습니다.</dd></div>
-        <div><dt><b>운영</b></dt><dd>ETL 실행 상태를 점검하고 오류에 대응합니다. vSphere 기반 Linux 서버의 자원 관리와 보안 패치도 맡고 있습니다.</dd></div>
-        <div><dt><b>통계연보</b></dt><dd>연도별 데이터를 집계해 OZ Report 보고서를 개발하고, 반복 입력 작업을 AI 도구로 자동화했습니다.</dd></div>
+        <div><dt><b>조회 성능</b></dt><dd><strong>DB 조회 시간을 60초 초과에서 100ms 이하로 단축</strong>했습니다. 억 단위 데이터에 인덱스·SQL 튜닝을 적용하고, 배치가 끝나면 통계 테이블을 갱신하는 구조로 바꿨습니다.</dd></div>
+        <div><dt><b>운영</b></dt><dd>ETL 실행 상태를 점검하고 오류에 대응합니다. vSphere 기반 <strong>Linux 서버의 자원 관리와 보안 패치</strong>도 맡고 있습니다.</dd></div>
+        <div><dt><b>통계연보</b></dt><dd>연도별 데이터를 집계해 OZ Report 보고서를 개발하고, <strong>반복 입력 작업을 AI 도구로 자동화</strong>했습니다.</dd></div>
       </dl>
     </article>
 
@@ -182,8 +183,8 @@
       <h3>빅데이터 플랫폼 구축과 분석 모델 연계</h3>
       <p class="meta">2023.11 ~ 2026.03, 국토안전관리원, ETL 및 DB 개발</p>
       <dl class="tasks">
-        <div><dt><b>파이프라인</b></dt><dd>Python, SQL, NiFi로 수집·전처리·적재 파이프라인을 만들고 MariaDB 데이터마트를 설계했습니다.</dd></div>
-        <div><dt><b>모델 연계</b></dt><dd>분석가와 협업해 모델 코드를 모듈화하고 Docker로 실행 환경을 관리했습니다. 전처리부터 모델 실행, DB 적재까지 자동화했습니다.</dd></div>
+        <div><dt><b>파이프라인</b></dt><dd>Python, SQL, NiFi로 수집·전처리·적재 파이프라인을 만들고 <strong>MariaDB 데이터마트를 설계</strong>했습니다.</dd></div>
+        <div><dt><b>모델 연계</b></dt><dd>분석가와 협업해 모델 코드를 모듈화하고 Docker로 실행 환경을 관리했습니다. <strong>전처리부터 모델 실행, DB 적재까지 자동화</strong>했습니다.</dd></div>
       </dl>
     </article>
 
@@ -191,7 +192,7 @@
       <h3>무역보험 빅데이터 플랫폼 구축</h3>
       <p class="meta">2023.05 ~ 2023.11, 무역보험공사, ETL 개발</p>
       <dl class="tasks">
-        <div><dt><b>수집과 적재</b></dt><dd>인터넷 데이터 수집·적재 파이프라인과 분석 모델용 데이터의 정제·변환 과정을 개발했습니다.</dd></div>
+        <div><dt><b>수집과 적재</b></dt><dd><strong>인터넷 데이터 수집·적재 파이프라인</strong>과 분석 모델용 데이터의 정제·변환 과정을 개발했습니다.</dd></div>
       </dl>
     </article>
   </main>
