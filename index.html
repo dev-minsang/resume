@@ -58,8 +58,8 @@
     .job h3 { font-size: 20px; line-height: 1.45; letter-spacing: -.01em; color: var(--navy); }
     .job .meta { font-size: 15px; color: var(--muted); margin: 2px 0 18px; }
     .job .meta a { color: var(--navy); }
-    .tasks > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0 20px; }
-    .tasks dt { color: var(--muted); }
+    .tasks > div { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 0 20px; }
+    .tasks dt { color: var(--navy); }
     .tasks > div + div { margin-top: 12px; }
 
     /* 모바일: 소개, 경력을 먼저 보여주고 기술·학력·자격은 뒤로 */
@@ -83,7 +83,7 @@
     /* 인쇄 / PDF: A4 1쪽 */
     @page { size: A4; margin: 0; }
     @media print {
-      body { font-size: 13px; line-height: 1.65; }
+      body { font-size: 12.5px; line-height: 1.6; }
       .page { grid-template-columns: 54mm minmax(0, 1fr); min-height: 296mm; }
       .side { padding: 11mm 6mm; font-size: 12px; line-height: 1.6; }
       .photo { width: 26mm; height: 33.5mm; margin-bottom: 14px; }
@@ -94,15 +94,15 @@
       .facts h2 { font-size: 13px; margin-bottom: 4px; }
       .facts dd + dt { margin-top: 7px; }
       .body { padding: 11mm 10mm 8mm 9mm; max-width: none; }
-      .intro { font-size: 14.5px; line-height: 1.7; margin-bottom: 24px; }
+      .intro { font-size: 14px; line-height: 1.65; margin-bottom: 20px; }
       .company { padding-bottom: 5px; margin-bottom: 15px; }
       .company h2 { font-size: 18px; }
       .job { break-inside: avoid; }
-      .job + .job { margin-top: 18px; padding-top: 17px; }
+      .job + .job { margin-top: 15px; padding-top: 14px; }
       .job h3 { font-size: 16px; }
       .job .meta { font-size: 12px; margin: 1px 0 9px; }
-      .tasks > div { grid-template-columns: 68px minmax(0, 1fr); gap: 0 12px; }
-      .tasks > div + div { margin-top: 6px; }
+      .tasks > div { grid-template-columns: 92px minmax(0, 1fr); gap: 0 12px; }
+      .tasks > div + div { margin-top: 5px; }
     }
   </style>
 </head>
@@ -163,11 +163,12 @@
       <h3>LLM 기반 이슈키워드 분석 고도화</h3>
       <p class="meta">2026.08 ~ 2026.12, 국토안전관리원, 서버 PL, 개발 완료<br><a href="https://bigtorire.kalis.or.kr:30083/studio/exported/fa101987abbd4acab55be77265283c9313743f1a0ca14c93bfe90c7a16b69e14?extra_param=%7B%22menu%22%3A%220%22%2C%22analysis_tab%22%3A%220%22%7D" target="_blank" rel="noopener noreferrer">분석 결과 화면 보기</a></p>
       <dl class="tasks">
-        <div><dt><b>분석 설계</b></dt><dd>어떤 문서를 업무와 관련 있다고 볼지 고객과 기준을 정하고, 그 기준을 프롬프트에 반영했습니다. 안전 키워드 26개로 모은 뉴스·SNS에서 관련 문서를 골라 감성, 주제, 연관어를 분석합니다.</dd></div>
-        <div><dt><b>모델 서빙</b></dt><dd>외부망을 쓸 수 없는 <strong>폐쇄망에 vLLM 서빙 환경을 구축</strong>했습니다. 프롬프트 생성과 모델 호출은 LangChain 공통 코드로 묶었습니다.</dd></div>
-        <div><dt><b>출력 검증</b></dt><dd>LLM이 뽑은 연관어와 인용구가 <strong>원문에 실제로 있는지 대조</strong>합니다. 보고서 문장은 형식, 수치, 사건 참조를 규칙으로 검사하고, 통과하지 못한 문장은 싣지 않습니다.</dd></div>
-        <div><dt><b>재처리</b></dt><dd>원문, 판정, 분석 결과를 따로 저장합니다. 중간에 멈추면 처리하지 못한 문서만 다시 돌립니다.</dd></div>
-        <div><dt><b>보고서</b></dt><dd>건수와 비율은 집계로 구하고 요약은 LLM이 씁니다. 비슷한 문서를 임베딩으로 묶어 사건별로 정리한 주간 HTML 보고서가 나옵니다.</dd></div>
+        <div><dt><b>vLLM</b></dt><dd>외부망을 쓸 수 없는 <strong>폐쇄망에 vLLM 서빙 환경을 구축</strong>했습니다.</dd></div>
+        <div><dt><b>LangChain</b></dt><dd>프롬프트 생성과 모델 호출을 공통 코드로 묶고, 분석 단계마다 프롬프트와 응답 형식을 바꿔 쓸 수 있게 했습니다.</dd></div>
+        <div><dt><b>프롬프트 엔지니어링</b></dt><dd>어떤 문서를 업무와 관련 있다고 볼지 고객과 기준을 정하고 프롬프트에 반영했습니다. 안전 키워드 26개로 모은 뉴스·SNS에서 관련 문서를 골라 감성, 주제, 연관어를 분석합니다.</dd></div>
+        <div><dt><b>Python</b></dt><dd>LLM이 뽑은 연관어와 인용구가 <strong>원문에 실제로 있는지 대조</strong>합니다. 규칙 검사를 통과한 문장만 주간 HTML 보고서에 싣습니다.</dd></div>
+        <div><dt><b>임베딩</b></dt><dd>비슷한 문서를 묶어 보고서에서 사건별로 볼 수 있게 했습니다.</dd></div>
+        <div><dt><b>MariaDB</b></dt><dd>원문, 판정, 분석 결과를 따로 저장합니다. 중간에 멈추면 처리하지 못한 문서만 다시 돌립니다.</dd></div>
       </dl>
     </article>
 
@@ -175,9 +176,9 @@
       <h3>빅데이터 플랫폼 운영과 조회 성능 개선</h3>
       <p class="meta">2025.01 ~ 현재, 국토안전관리원, 플랫폼 운영 및 DB 튜닝</p>
       <dl class="tasks">
-        <div><dt><b>조회 성능</b></dt><dd>데이터가 억 단위로 쌓이면서 DB 조회가 60초를 넘겼습니다. 인덱스와 SQL을 고쳐 40초까지 줄였지만 부족했습니다. 그래서 1시간 주기 분석 배치가 끝날 때 통계 테이블을 갱신하도록 구조를 바꿨고, <strong>조회 시간은 100ms 이하로</strong> 줄었습니다.</dd></div>
-        <div><dt><b>운영</b></dt><dd>ETL 점검과 오류 대응, vSphere 기반 Linux 서버의 자원 관리와 보안 패치를 맡고 있습니다.</dd></div>
-        <div><dt><b>통계연보</b></dt><dd>연도별 데이터를 집계해 OZ Report로 통계연보 보고서를 개발했습니다. 표마다 반복하던 입력 작업은 AI 도구로 자동화했습니다.</dd></div>
+        <div><dt><b>MariaDB, SQL</b></dt><dd>데이터가 억 단위로 쌓이면서 DB 조회가 60초를 넘겼습니다. 인덱스와 SQL을 고쳐 40초까지 줄였지만 부족했습니다. 그래서 1시간 주기 분석 배치가 끝날 때 통계 테이블을 갱신하도록 구조를 바꿨고, <strong>조회 시간은 100ms 이하로</strong> 줄었습니다.</dd></div>
+        <div><dt><b>Linux, vSphere</b></dt><dd>서버 자원을 관리하고 보안 패치를 적용합니다. ETL 점검과 오류 대응도 맡고 있습니다.</dd></div>
+        <div><dt><b>OZ Report</b></dt><dd>연도별 데이터를 집계해 통계연보 보고서를 개발했습니다. 표마다 반복하던 입력 작업은 AI 도구로 자동화했습니다.</dd></div>
       </dl>
     </article>
 
@@ -185,8 +186,9 @@
       <h3>빅데이터 플랫폼 구축과 분석 모델 연계</h3>
       <p class="meta">2023.11 ~ 2026.03, 국토안전관리원, ETL 및 DB 개발</p>
       <dl class="tasks">
-        <div><dt><b>파이프라인</b></dt><dd>Python, SQL, NiFi로 수집·전처리·적재 파이프라인을 만들었습니다. <strong>MariaDB 데이터마트를 설계</strong>하면서 데이터 특성에 맞춰 인덱스와 파티셔닝을 적용했습니다.</dd></div>
-        <div><dt><b>모델 연계</b></dt><dd>분석가와 함께 모델 코드를 모듈로 나누고 Docker로 실행 환경을 맞췄습니다. 전처리, 모델 실행, 결과 검증, DB 적재가 자동으로 이어집니다.</dd></div>
+        <div><dt><b>Python, SQL, NiFi</b></dt><dd>데이터를 수집하고 전처리해 적재하는 파이프라인을 만들었습니다.</dd></div>
+        <div><dt><b>MariaDB</b></dt><dd><strong>데이터마트를 설계</strong>하고 데이터 특성에 맞춰 인덱스와 파티셔닝을 적용했습니다.</dd></div>
+        <div><dt><b>Docker</b></dt><dd>분석가와 함께 모델 코드를 모듈로 나누고 실행 환경을 맞췄습니다. 전처리, 모델 실행, 결과 검증, DB 적재가 자동으로 이어집니다.</dd></div>
       </dl>
     </article>
 
@@ -194,7 +196,7 @@
       <h3>무역보험 빅데이터 플랫폼 구축</h3>
       <p class="meta">2023.05 ~ 2023.11, 무역보험공사, ETL 개발</p>
       <dl class="tasks">
-        <div><dt><b>수집과 적재</b></dt><dd>인터넷 데이터를 수집해 DB에 적재하는 파이프라인을 개발하고, 분석 모델에 쓸 데이터를 정제하고 변환했습니다.</dd></div>
+        <div><dt><b>크롤링, ETL</b></dt><dd>인터넷 데이터를 수집해 DB에 적재하는 파이프라인을 개발하고, 분석 모델에 쓸 데이터를 정제하고 변환했습니다.</dd></div>
       </dl>
     </article>
   </main>
