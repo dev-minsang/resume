@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>유민상 이력서 | AI·LLM 엔지니어</title>
-  <meta name="description" content="AI·LLM 엔지니어 유민상의 이력서. 빅데이터 플랫폼 ETL·DB 개발과 운영, LLM 문서 분석, 폐쇄망 vLLM 서빙.">
+  <title>유민상 이력서 | 데이터·LLM 엔지니어</title>
+  <meta name="description" content="데이터·LLM 엔지니어 유민상의 이력서. 빅데이터 플랫폼 ETL·DB 개발과 운영, LLM 문서 분석, 폐쇄망 vLLM 서빙.">
   <style>
     @font-face { font-family: Pretendard; font-weight: 400; font-display: swap; src: url(fonts/Pretendard-Regular.subset.woff2) format("woff2"); }
     @font-face { font-family: Pretendard; font-weight: 700; font-display: swap; src: url(fonts/Pretendard-Bold.subset.woff2) format("woff2"); }
@@ -53,7 +53,7 @@
     .intro { font-size: 19px; line-height: 1.75; margin-bottom: 36px; }
     .work { margin-bottom: 52px; }
     .work h2 { font-size: 20px; line-height: 1.45; margin-bottom: 10px; }
-    .work ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+    .work ul { list-style: none; display: grid; grid-template-columns: 1fr; gap: 6px; }
     .work li { padding-left: 16px; position: relative; }
     .work li::before { content: ""; position: absolute; left: 0; top: .72em; width: 6px; height: 6px; background: var(--navy); }
     .company { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; border-bottom: 2px solid var(--navy); padding-bottom: 10px; margin-bottom: 32px; }
@@ -86,10 +86,6 @@
       .tasks > div + div { margin-top: 14px; }
     }
 
-    @media screen and (max-width: 560px) {
-      .work ul { grid-template-columns: 1fr; }
-    }
-
     /* 인쇄 / PDF: A4 1쪽 */
     @page { size: A4; margin: 0; }
     @media print {
@@ -107,7 +103,7 @@
       .intro { font-size: 14px; line-height: 1.65; margin-bottom: 12px; }
       .work { margin-bottom: 16px; }
       .work h2 { font-size: 14.5px; margin-bottom: 4px; }
-      .work ul { gap: 1px 16px; }
+      .work ul { gap: 2px; }
       .company { padding-bottom: 5px; margin-bottom: 15px; }
       .company h2 { font-size: 18px; }
       .job { break-inside: avoid; }
@@ -126,7 +122,7 @@
     <header class="id">
       <img class="photo" src="0001.jpg" width="400" height="515" alt="유민상 프로필 사진">
       <h1 class="name">유민상</h1>
-      <p class="role">AI·LLM 엔지니어</p>
+      <p class="role">데이터·LLM 엔지니어</p>
       <ul class="links">
         <li><a href="mailto:nbghza@gmail.com">nbghza@gmail.com</a></li>
         <li><a href="https://github.com/dev-minsang">github.com/dev-minsang</a></li>
@@ -168,16 +164,11 @@
     <p class="intro">국토안전관리원 빅데이터 플랫폼에서 데이터 연계, DB, 서버를 맡아 왔습니다. 2026년에는 서버 PL로 LLM 이슈키워드 분석 모델을 개발했습니다.</p>
 
     <section class="work">
-      <h2>주요 업무</h2>
+      <h2>핵심 역량</h2>
       <ul>
-        <li>NiFi 데이터 연계와 ETL 개발</li>
-        <li>ML 기반 분석 모델 연계</li>
-        <li>LLM 이슈키워드 분석 모델 개발</li>
-        <li>DB 테이블 설계와 쿼리 최적화</li>
-        <li>실시간 데이터 연계와 빅데이터 처리</li>
-        <li>Linux 서버 관리, 보안·커널 패치</li>
-        <li>서버 업무 담당 PL</li>
-        <li>OZ Report 통계연보 개발</li>
+        <li><b>LLM 서비스</b>: 이슈키워드 분석 모델 개발, 폐쇄망 vLLM 서빙, 서버 PL</li>
+        <li><b>데이터 엔지니어링</b>: NiFi·Airflow ETL, 실시간 연계, ML 모델 연계, 테이블 설계. <strong class="nowrap">DB 조회 60초 → 100ms 이하</strong></li>
+        <li><b>서버 운영</b>: Linux 서버 관리, 보안·커널 패치, <span class="nowrap">OZ Report</span> 통계연보</li>
       </ul>
     </section>
 
@@ -191,12 +182,10 @@
       <p class="meta">2026.08 ~ 2026.12, 국토안전관리원, 서버 PL, 개발 완료<br><a href="https://bigtorire.kalis.or.kr:30083/studio/exported/fa101987abbd4acab55be77265283c9313743f1a0ca14c93bfe90c7a16b69e14?extra_param=%7B%22menu%22%3A%220%22%2C%22analysis_tab%22%3A%220%22%7D" target="_blank" rel="noopener noreferrer">분석 결과 화면 보기</a></p>
       <dl class="tasks">
         <div><dt><b>서버 PL</b></dt><dd>팀원을 이끌며 <strong>일정 관리, 고객 협의, 서비스 설계와 구현</strong>을 맡았습니다.</dd></div>
-        <div><dt><b>vLLM</b></dt><dd>외부망을 쓸 수 없는 <strong>폐쇄망에 vLLM 서빙 환경을 구축</strong>했습니다.</dd></div>
-        <div><dt><b>LangChain</b></dt><dd>프롬프트 생성과 모델 호출을 공통 코드로 묶고, 분석 단계마다 프롬프트와 응답 형식을 바꿔 쓸 수 있게 했습니다.</dd></div>
-        <div><dt><b>프롬프트 엔지니어링</b></dt><dd>어떤 문서를 업무와 관련 있다고 볼지 고객과 기준을 정하고 프롬프트에 반영했습니다. 안전 키워드 26개로 모은 뉴스·SNS에서 관련 문서를 골라 감성, 주제, 연관어를 분석합니다.</dd></div>
-        <div><dt><b>Python</b></dt><dd>LLM이 뽑은 연관어와 인용구가 <strong>원문에 실제로 있는지 대조</strong>합니다. 규칙 검사를 통과한 문장만 주간 HTML 보고서에 싣습니다.</dd></div>
-        <div><dt><b>임베딩</b></dt><dd>비슷한 문서를 묶어 보고서에서 사건별로 볼 수 있게 했습니다.</dd></div>
-        <div><dt><b>MariaDB</b></dt><dd>원문, 판정, 분석 결과를 따로 저장합니다. 중간에 멈추면 처리하지 못한 문서만 다시 돌립니다.</dd></div>
+        <div><dt><b>vLLM, LangChain</b></dt><dd>외부망을 쓸 수 없는 <strong>폐쇄망에 vLLM 서빙 환경을 구축</strong>하고, 프롬프트 생성과 모델 호출을 공통 코드로 묶었습니다.</dd></div>
+        <div><dt><b>프롬프트 엔지니어링</b></dt><dd>고객과 정한 관련 문서 기준을 프롬프트에 반영했습니다. 안전 키워드 26개로 모은 뉴스·SNS의 감성, 주제, 연관어를 분석합니다.</dd></div>
+        <div><dt><b>Python, 임베딩</b></dt><dd>연관어와 인용구가 <strong>원문에 실제로 있는지 대조</strong>하고, 비슷한 문서를 사건별로 묶어 주간 보고서를 만듭니다.</dd></div>
+        <div><dt><b>MariaDB</b></dt><dd>원문, 판정, 분석 결과를 따로 저장해, 중간에 멈춰도 처리하지 못한 문서만 다시 돌립니다.</dd></div>
       </dl>
     </article>
 
